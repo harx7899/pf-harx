@@ -762,6 +762,9 @@ html.lb-open { overflow: hidden; }
 @keyframes cue { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 .film.moved .film-cue { opacity: 0; }
 
+.hdr { transition: transform .45s cubic-bezier(.3, .8, .2, 1); }
+.hdr-away .hdr:not(:focus-within) { transform: translateY(-130%); }
+
 /* ---------- page ---------- */
 .footage { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: center; margin-top: 104px; }
 .footage h2 { margin: 0 0 16px; }
@@ -809,7 +812,7 @@ html.lb-open { overflow: hidden; }
   .hero-role { font-size: .9375rem !important; margin-bottom: 12px !important; }
   .mailline span { font-size: .75rem; }
   .skill .art { height: 210px; }
-  .contact { align-content: end; min-height: 620px; background: linear-gradient(0deg, rgba(7, 8, 14, .96) 40%, transparent 75%), url(assets/film/wide.webp) 74% 0 / auto 78% no-repeat #07080e; }
+  .contact { align-content: end; min-height: 720px; background: linear-gradient(0deg, #07080e 46%, transparent 62%), url(assets/film/wide.webp) 73% 0 / auto 56% no-repeat #07080e; }
 }
 /* no scroll film when motion is reduced: one still, then the other lines as normal text */
 .film.still { height: auto; }
@@ -875,7 +878,7 @@ html.lb-open { overflow: hidden; }
         </div></div>
         <div class="beat"><div class="wrap">
           <h2>Fast to test. Safe to run.</h2>
-          <p>I built three testing tools with AI. They practise on mock hosts and sample databases, so real money never moves.</p>
+          <p>I built three testing tools with AI. The simulator has its own mock bank, so every case can run there before anything touches a real switch.</p>
           <a class="btn btn-primary" href="#projects" data-go="profile" data-to="projects">See the tools I built <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div></div>
         <div class="film-nav" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -2265,7 +2268,7 @@ window.DEMOS = {
     const img = {}; const url = (n) => `assets/film/${n}.webp`;
     const load = (n) => new Promise((ok) => { const i = new Image(); i.decoding = 'async'; i.onload = () => { (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { img[n] = i; ok(); }); }; i.onerror = ok; i.src = url(n); });
     const nn = (p, k) => p + String(k).padStart(2, '0');
-    let W = 0, H = 0, dpr = 1, cur = 0, goal = 0, on = true, raf = 0, last = 0, px = 0, py = 0, qx = 0, qy = 0;
+    let W = 0, H = 0, dpr = 1, cur = 0, goal = 0, on = true, raf = 0, last = 0, px = 0, py = 0, qx = 0, qy = 0, lastY = 0, up = false;
     const still = calm();
     if (still) film.classList.add('still');
 
@@ -2315,6 +2318,9 @@ window.DEMOS = {
         if (ticks[i]) ticks[i].style.setProperty('--p', clamp((cur - i / 4) * 4, 0, 1).toFixed(3));
       });
       film.classList.toggle('moved', cur > .02);
+      // the header steps aside for the close-up; scrolling up or tabbing to it brings it back
+      const y = window.scrollY; if (Math.abs(y - lastY) > 2) { up = y < lastY; lastY = y; }
+      root.classList.toggle('hdr-away', cur > .5 && cur < .999 && !up || goal === 1 && !up && film.getBoundingClientRect().bottom > window.innerHeight * .6);
       film.style.setProperty('--end', clamp((cur - .9) * 10, 0, 1).toFixed(2));
     }
     function progress() { const r = film.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - window.innerHeight), 0, 1); }
@@ -2339,7 +2345,7 @@ window.DEMOS = {
       for (let i = 0; i < 6; i++) lane();
     });
     if (still) return;
-    new IntersectionObserver((es) => { on = es[es.length - 1].isIntersecting; if (on) start(); }).observe(film);
+    new IntersectionObserver((es) => { on = es[es.length - 1].isIntersecting; if (on) start(); else root.classList.remove('hdr-away'); }).observe(film);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
     window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { px = .5 - e.clientX / window.innerWidth; py = .5 - e.clientY / window.innerHeight; } }, { passive: true });
   })();

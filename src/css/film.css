@@ -44,6 +44,9 @@
 @keyframes cue { 0% { transform: scaleY(0); } 55% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
 .film.moved .film-cue { opacity: 0; }
 
+.hdr { transition: transform .45s cubic-bezier(.3, .8, .2, 1); }
+.hdr-away .hdr:not(:focus-within) { transform: translateY(-130%); }
+
 /* ---------- page ---------- */
 .footage { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: center; margin-top: 104px; }
 .footage h2 { margin: 0 0 16px; }
@@ -91,7 +94,7 @@
   .hero-role { font-size: .9375rem !important; margin-bottom: 12px !important; }
   .mailline span { font-size: .75rem; }
   .skill .art { height: 210px; }
-  .contact { align-content: end; min-height: 620px; background: linear-gradient(0deg, rgba(7, 8, 14, .96) 40%, transparent 75%), url(assets/film/wide.webp) 74% 0 / auto 78% no-repeat #07080e; }
+  .contact { align-content: end; min-height: 720px; background: linear-gradient(0deg, #07080e 46%, transparent 62%), url(assets/film/wide.webp) 73% 0 / auto 56% no-repeat #07080e; }
 }
 /* no scroll film when motion is reduced: one still, then the other lines as normal text */
 .film.still { height: auto; }

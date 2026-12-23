@@ -22,7 +22,7 @@
     const img = {}; const url = (n) => `assets/film/${n}.webp`;
     const load = (n) => new Promise((ok) => { const i = new Image(); i.decoding = 'async'; i.onload = () => { (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => { img[n] = i; ok(); }); }; i.onerror = ok; i.src = url(n); });
     const nn = (p, k) => p + String(k).padStart(2, '0');
-    let W = 0, H = 0, dpr = 1, cur = 0, goal = 0, on = true, raf = 0, last = 0, px = 0, py = 0, qx = 0, qy = 0;
+    let W = 0, H = 0, dpr = 1, cur = 0, goal = 0, on = true, raf = 0, last = 0, px = 0, py = 0, qx = 0, qy = 0, lastY = 0, up = false;
     const still = calm();
     if (still) film.classList.add('still');
 
@@ -72,6 +72,9 @@
         if (ticks[i]) ticks[i].style.setProperty('--p', clamp((cur - i / 4) * 4, 0, 1).toFixed(3));
       });
       film.classList.toggle('moved', cur > .02);
+      // the header steps aside for the close-up; scrolling up or tabbing to it brings it back
+      const y = window.scrollY; if (Math.abs(y - lastY) > 2) { up = y < lastY; lastY = y; }
+      root.classList.toggle('hdr-away', cur > .5 && cur < .999 && !up || goal === 1 && !up && film.getBoundingClientRect().bottom > window.innerHeight * .6);
       film.style.setProperty('--end', clamp((cur - .9) * 10, 0, 1).toFixed(2));
     }
     function progress() { const r = film.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - window.innerHeight), 0, 1); }
@@ -96,7 +99,7 @@
       for (let i = 0; i < 6; i++) lane();
     });
     if (still) return;
-    new IntersectionObserver((es) => { on = es[es.length - 1].isIntersecting; if (on) start(); }).observe(film);
+    new IntersectionObserver((es) => { on = es[es.length - 1].isIntersecting; if (on) start(); else root.classList.remove('hdr-away'); }).observe(film);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) start(); });
     window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { px = .5 - e.clientX / window.innerWidth; py = .5 - e.clientY / window.innerHeight; } }, { passive: true });
   })();
