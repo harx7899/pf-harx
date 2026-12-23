@@ -1,24 +1,24 @@
 /* Layout: one 1200px column under a floating glass header; three views (profile / simulator demo / resume) switched in place.
-   Look: Vaultguard, an original superhero squad defending a city of payments. Dark is the night battle, light is the
-   same city by day. The animated hero scene and the squad live in squad.js / squad.css.
-   Type: Barlow Condensed (slanted, for display), Instrument Sans (reading), Geist Mono (messages, codes, labels). */
+   Look: Sentinel, an original armoured guardian above a city at night. Colours are taken from the 3D film: blue-black
+   sky, visor amber, teal armour. The film itself lives in film.js / film.css and is always dark.
+   Type: Archivo (expanded, for display), Instrument Sans (reading), Geist Mono (messages, codes, labels). */
 :root {
-  --bg: #eef2fd;
-  --bg-2: #dfe6fa;
-  --surface: #ffffff;
-  --surface-2: #e6ebfb;
-  --line: #cfd8f2;
-  --line-2: #a9b6df;
-  --text: #14123a;
-  --muted: #454672;
-  --dim: #61638e;
-  --accent: #c2400a;
+  --bg: #f1f0ef;
+  --bg-2: #e6e5e5;
+  --surface: #fbfaf9;
+  --surface-2: #e9e8e8;
+  --line: #d6d4d5;
+  --line-2: #b3b1b7;
+  --text: #12141d;
+  --muted: #4a4b57;
+  --dim: #666672;
+  --accent: #a3410f;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(194, 64, 10, 0.1);
-  --accent-2: #0a63a8;
-  --accent-2-soft: rgba(10, 99, 168, 0.1);
-  --cyan: #0a63a8;
-  --cyan-soft: rgba(10, 99, 168, 0.1);
+  --accent-soft: rgba(163, 65, 15, 0.1);
+  --accent-2: #0d6164;
+  --accent-2-soft: rgba(13, 97, 100, 0.1);
+  --cyan: #0d6164;
+  --cyan-soft: rgba(13, 97, 100, 0.1);
   --violet: #5b45c4;
   --violet-soft: rgba(91, 69, 196, 0.09);
   --ok: #12804d;
@@ -27,11 +27,9 @@
   --bad-soft: rgba(194, 53, 43, 0.09);
   --warn: #9c5600;
   --warn-soft: rgba(156, 86, 0, 0.1);
-  --grid: rgba(20, 18, 58, 0.05);
-  --hdr-bg: rgba(238, 242, 253, 0.84);
+  --grid: rgba(18, 20, 29, 0.05);
+  --hdr-bg: rgba(241, 240, 239, 0.86);
   --glass: rgba(255, 255, 255, 0.8);
-  --veil: rgba(238, 242, 253, 0.74);
-  --ink-line: #14123a;
   --shot-bg: #0b0c13;
   --paper: #ffffff;
   --ink: #111a18;
@@ -41,7 +39,7 @@
   --shadow: 0 1px 2px rgba(15, 24, 22, 0.05), 0 18px 40px -26px rgba(15, 24, 22, 0.32);
   --shadow-lg: 0 2px 4px rgba(15, 24, 22, 0.04), 0 40px 80px -40px rgba(15, 24, 22, 0.45);
   --glow: 0 0 0 1px transparent;
-  --f-display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --f-display: "Archivo", "Arial", system-ui, sans-serif;
   --f-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --f-mono: "Geist Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
   --r: 14px;
@@ -55,74 +53,70 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0c0a22;
-    --bg-2: #110e2d;
-    --surface: #17133a;
-    --surface-2: #211b4d;
-    --line: #2c2560;
-    --line-2: #463c86;
-    --text: #f5f1ff;
-    --muted: #bab3da;
-    --dim: #8f87b8;
-    --accent: #ffb03a;
-    --accent-ink: #1d0f02;
-    --accent-soft: rgba(255, 176, 58, 0.14);
-    --accent-2: #58dcff;
-    --accent-2-soft: rgba(88, 220, 255, 0.12);
-    --cyan: #58dcff;
-    --cyan-soft: rgba(88, 220, 255, 0.12);
-    --violet: #c3adff;
-    --violet-soft: rgba(195, 173, 255, 0.13);
+    --bg: #07080e;
+    --bg-2: #0c0e17;
+    --surface: #10131d;
+    --surface-2: #191d2a;
+    --line: #232838;
+    --line-2: #3a4156;
+    --text: #f3ece6;
+    --muted: #b7b4bd;
+    --dim: #8d8b98;
+    --accent: #ffb98a;
+    --accent-ink: #221006;
+    --accent-soft: rgba(255, 185, 138, 0.13);
+    --accent-2: #6cc5c4;
+    --accent-2-soft: rgba(108, 197, 196, 0.13);
+    --cyan: #6cc5c4;
+    --cyan-soft: rgba(108, 197, 196, 0.13);
+    --violet: #b9b4e6;
+    --violet-soft: rgba(185, 180, 230, 0.13);
     --ok: #4fd18f;
     --ok-soft: rgba(79, 209, 143, 0.13);
     --bad: #ff7d74;
     --bad-soft: rgba(255, 125, 116, 0.13);
     --warn: #ffb062;
     --warn-soft: rgba(255, 176, 98, 0.13);
-    --grid: rgba(195, 173, 255, 0.05);
-    --hdr-bg: rgba(12, 10, 34, 0.8);
-    --veil: rgba(12, 10, 34, 0.6);
-    --ink-line: #070614;
-    --glass: rgba(23, 19, 58, 0.78);
+    --grid: rgba(243, 236, 230, 0.04);
+    --hdr-bg: rgba(10, 12, 19, 0.72);
+    --glass: rgba(16, 19, 29, 0.78);
     --shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.85);
     --shadow-lg: 0 40px 90px -40px rgba(0, 0, 0, 0.9);
-    --glow: 0 0 0 1px rgba(255, 176, 58, 0.08), 0 0 60px -20px rgba(255, 176, 58, 0.35);
+    --glow: 0 0 0 1px rgba(255, 185, 138, 0.06);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0c0a22;
-  --bg-2: #110e2d;
-  --surface: #17133a;
-  --surface-2: #211b4d;
-  --line: #2c2560;
-  --line-2: #463c86;
-  --text: #f5f1ff;
-  --muted: #bab3da;
-  --dim: #8f87b8;
-  --accent: #ffb03a;
-  --accent-ink: #1d0f02;
-  --accent-soft: rgba(255, 176, 58, 0.14);
-  --accent-2: #58dcff;
-  --accent-2-soft: rgba(88, 220, 255, 0.12);
-  --cyan: #58dcff;
-  --cyan-soft: rgba(88, 220, 255, 0.12);
-  --violet: #c3adff;
-  --violet-soft: rgba(195, 173, 255, 0.13);
+  --bg: #07080e;
+  --bg-2: #0c0e17;
+  --surface: #10131d;
+  --surface-2: #191d2a;
+  --line: #232838;
+  --line-2: #3a4156;
+  --text: #f3ece6;
+  --muted: #b7b4bd;
+  --dim: #8d8b98;
+  --accent: #ffb98a;
+  --accent-ink: #221006;
+  --accent-soft: rgba(255, 185, 138, 0.13);
+  --accent-2: #6cc5c4;
+  --accent-2-soft: rgba(108, 197, 196, 0.13);
+  --cyan: #6cc5c4;
+  --cyan-soft: rgba(108, 197, 196, 0.13);
+  --violet: #b9b4e6;
+  --violet-soft: rgba(185, 180, 230, 0.13);
   --ok: #4fd18f;
   --ok-soft: rgba(79, 209, 143, 0.13);
   --bad: #ff7d74;
   --bad-soft: rgba(255, 125, 116, 0.13);
   --warn: #ffb062;
   --warn-soft: rgba(255, 176, 98, 0.13);
-  --grid: rgba(195, 173, 255, 0.05);
-  --hdr-bg: rgba(12, 10, 34, 0.8);
-  --veil: rgba(12, 10, 34, 0.6);
-  --ink-line: #070614;
-  --glass: rgba(23, 19, 58, 0.78);
+  --grid: rgba(243, 236, 230, 0.04);
+  --hdr-bg: rgba(10, 12, 19, 0.72);
+  --glass: rgba(16, 19, 29, 0.78);
   --shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.85);
   --shadow-lg: 0 40px 90px -40px rgba(0, 0, 0, 0.9);
-  --glow: 0 0 0 1px rgba(255, 176, 58, 0.08), 0 0 60px -20px rgba(255, 176, 58, 0.35);
+  --glow: 0 0 0 1px rgba(255, 185, 138, 0.06);
   color-scheme: dark;
 }
 

@@ -78,7 +78,7 @@
   const effectiveTheme = () => (rootEl.dataset.theme === 'light' || rootEl.dataset.theme === 'dark' ? rootEl.dataset.theme : darkMQ.matches ? 'dark' : 'light');
   function themeChanged() {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', effectiveTheme() === 'light' ? '#eef2fd' : '#0c0a22');
+    if (m) m.setAttribute('content', effectiveTheme() === 'light' ? '#f1f0ef' : '#07080e');
     document.dispatchEvent(new Event('themechange'));
   }
   function setTheme(t) {
@@ -121,7 +121,7 @@
       if (!reduceMotion()) el.classList.add('view-anim');
       if (current === 'demos') Demos.pauseAll();
       current = view;
-      document.dispatchEvent(new Event('viewchange'));   // squad.js plays the wipe
+      document.dispatchEvent(new Event('viewchange'));   // film.js plays the cut
       Reel.visible(view === 'profile');
       requestAnimationFrame(syncAll);
     }

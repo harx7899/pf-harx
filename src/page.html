@@ -25,35 +25,37 @@
 <main id="main">
   <!-- ======================================================= PROFILE -->
   <div class="view" id="view-profile">
-    <div class="hero-band">
-      <canvas class="scene" id="scene" aria-hidden="true"></canvas>
-      <section class="hero wrap" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="status"><i aria-hidden="true"></i>QA Engineer · Banking &amp; Payment Systems</p>
-          <h1 id="hero-title"><span class="w" style="--i:0">When</span> <span class="w" style="--i:1">bugs</span> <span class="w" style="--i:2">attack</span> <span class="w" style="--i:3">payments,</span> <em><span class="w" style="--i:4">I</span> <span class="w" style="--i:5">fight</span> <span class="w" style="--i:6">back.</span></em></h1>
-          <p class="lede">
-            4+ years of testing ATM, POS, e-commerce, UPI and IMPS transactions for banks, from the ISO&nbsp;8583
-            message on the wire to the posting in the core banking system. I also build tools that make
-            this testing faster and safer.
-          </p>
+    <section class="film" id="film" aria-labelledby="hero-title">
+      <div class="film-pin">
+        <canvas role="img" aria-label="An armoured guardian with a red cape stands on a rooftop above a city at night"></canvas>
+        <div class="bars" aria-hidden="true"><i></i><i></i></div>
+        <div class="beat beat-1 on" style="opacity:1;visibility:visible"><div class="wrap hero">
+          <p class="hero-role">Harshal Pawar, QA Engineer for banking and payments</p>
+          <h1 id="hero-title">When bugs attack payments, I fight back.</h1>
+          <p class="lede">4+ years of testing ATM, POS, e-commerce, UPI and IMPS transactions for banks, from the ISO&nbsp;8583 message on the wire to the posting in the core banking system.</p>
           <div class="cta">
-            <a class="btn btn-primary" href="#demos" data-go="demos">
-              Watch the app demos
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
-            <a class="btn" href="#projects" data-go="profile" data-to="projects">See the tools I built</a>
+            <a class="btn btn-primary" href="#demos" data-go="demos">Watch the app demos <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <a class="btn" href="#resume" data-go="resume">View resume</a>
           </div>
-          <ul class="hero-meta">
-            <li>Navi Mumbai, India</li>
-            <li>Saraswat InfoTech</li>
-            <li>ISO 8583 · UPI · IMPS</li>
-          </ul>
-        </div>
-      </section>
-      <p class="zap" aria-hidden="true">Tap a bug to squash it. Caught: <b id="zap-n">0</b></p>
-    </div>
-    <div class="tape" aria-hidden="true"><div><span>ISO 8583  ⬢  UPI  ⬢  IMPS  ⬢  ATM  ⬢  POS  ⬢  E-commerce  ⬢  NPCI certification  ⬢  RBI compliance  ⬢  Core banking  ⬢  Reversals  ⬢  </span><span>ISO 8583  ⬢  UPI  ⬢  IMPS  ⬢  ATM  ⬢  POS  ⬢  E-commerce  ⬢  NPCI certification  ⬢  RBI compliance  ⬢  Core banking  ⬢  Reversals  ⬢  </span><span>ISO 8583  ⬢  UPI  ⬢  IMPS  ⬢  ATM  ⬢  POS  ⬢  E-commerce  ⬢  NPCI certification  ⬢  RBI compliance  ⬢  Core banking  ⬢  Reversals  ⬢  </span><span>ISO 8583  ⬢  UPI  ⬢  IMPS  ⬢  ATM  ⬢  POS  ⬢  E-commerce  ⬢  NPCI certification  ⬢  RBI compliance  ⬢  Core banking  ⬢  Reversals  ⬢  </span></div></div>
+        </div></div>
+        <div class="beat"><div class="wrap">
+          <h2>Five channels to guard.</h2>
+          <p>ATM, POS, e-commerce, UPI and IMPS. A wrong response code or a missed reversal leaves a customer's money in the wrong place, so I follow every one end to end.</p>
+        </div></div>
+        <div class="beat"><div class="wrap">
+          <span class="huge">230</span>
+          <h2>test cases, ready to strike.</h2>
+          <p>Positive, negative, boundary, reversal, duplicate, tamper and timeout. My simulator runs them all in about 10 seconds.</p>
+        </div></div>
+        <div class="beat"><div class="wrap">
+          <h2>Fast to test. Safe to run.</h2>
+          <p>I built three testing tools with AI. They practise on mock hosts and sample databases, so real money never moves.</p>
+          <a class="btn btn-primary" href="#projects" data-go="profile" data-to="projects">See the tools I built <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div></div>
+        <div class="film-nav" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <p class="film-cue" aria-hidden="true">Scroll to fly in</p>
+      </div>
+    </section>
 
     <div class="wrap">
       <ul class="proof" aria-label="Highlights">
@@ -121,10 +123,10 @@
           <button type="button" aria-pressed="false" data-k="auto">Automation</button>
         </div>
         <div class="skills" id="skills-grid">
-          <div class="skill" data-k="test"><canvas aria-hidden="true"></canvas><h3>Testing</h3><p class="call">Callsign Probe. Finds the weak point.</p><ul><li>Functional &amp; end-to-end</li><li>System integration (SIT)</li><li>Regression</li><li>API testing</li><li>Negative &amp; boundary</li><li>Test case design</li><li>Defect management</li><li>Root cause analysis</li></ul></div>
-          <div class="skill" data-k="pay"><canvas aria-hidden="true"></canvas><h3>Payments &amp; banking</h3><p class="call">Callsign Ledger. Holds the line.</p><ul><li>ISO 8583</li><li>ATM / POS / e-com switch</li><li>UPI</li><li>IMPS</li><li>Reversals (0420)</li><li>NPCI certification</li><li>RBI compliance</li><li>Core banking · Swiftcore 6.3</li></ul></div>
-          <div class="skill" data-k="tools"><canvas aria-hidden="true"></canvas><h3>Tools</h3><p class="call">Callsign Gauge. Right kit, every time.</p><ul><li>Postman</li><li>SQL</li><li>MySQL</li><li>SQLDBX</li><li>Azure DevOps</li><li>Redmine</li><li>MS Excel</li></ul></div>
-          <div class="skill" data-k="auto"><canvas aria-hidden="true"></canvas><h3>Automation</h3><p class="call">Callsign Relay. Never gets tired.</p><ul><li>Python</li><li>TCP/IP sockets</li><li>Tkinter</li><li>Flask</li><li>unittest</li><li>PyInstaller</li><li>JSON test data</li><li>AI-assisted development</li></ul></div>
+          <div class="skill" data-k="test"><div class="art"><img src="assets/film/mask.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></div><h3>Testing</h3><ul><li>Functional &amp; end-to-end</li><li>System integration (SIT)</li><li>Regression</li><li>API testing</li><li>Negative &amp; boundary</li><li>Test case design</li><li>Defect management</li><li>Root cause analysis</li></ul></div>
+          <div class="skill" data-k="pay"><div class="art"><img src="assets/film/crest.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></div><h3>Payments &amp; banking</h3><ul><li>ISO 8583</li><li>ATM / POS / e-com switch</li><li>UPI</li><li>IMPS</li><li>Reversals (0420)</li><li>NPCI certification</li><li>RBI compliance</li><li>Core banking · Swiftcore 6.3</li></ul></div>
+          <div class="skill" data-k="tools"><div class="art"><img src="assets/film/glove.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></div><h3>Tools</h3><ul><li>Postman</li><li>SQL</li><li>MySQL</li><li>SQLDBX</li><li>Azure DevOps</li><li>Redmine</li><li>MS Excel</li></ul></div>
+          <div class="skill" data-k="auto"><div class="art"><img src="assets/film/back.webp" width="800" height="600" alt="" loading="lazy" decoding="async"></div><h3>Automation</h3><ul><li>Python</li><li>TCP/IP sockets</li><li>Tkinter</li><li>Flask</li><li>unittest</li><li>PyInstaller</li><li>JSON test data</li><li>AI-assisted development</li></ul></div>
         </div>
       </section>
 

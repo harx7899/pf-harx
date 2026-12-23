@@ -1,7 +1,7 @@
 /* profile.css - the profile view: hero, proof strip, about, skills, experience,
    projects (galleries), education and contact. */
 
-/* ---------- hero: runs up under the floating header; the scene canvas (squad.js) fills it ---------- */
+/* ---------- hero: runs up under the floating header; the scene canvas (film.js) fills it ---------- */
 .hero-band { position: relative; overflow: hidden; overflow: clip; margin-top: calc(-1 * var(--hdr-h)); padding-top: var(--hdr-h); border-bottom: 1px solid var(--line); background:
   radial-gradient(70% 60% at 88% 18%, var(--accent-soft), transparent 62%),
   radial-gradient(45% 55% at 0% 100%, var(--accent-2-soft), transparent 70%),
