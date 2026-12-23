@@ -1,4 +1,4 @@
-/* app.js - page behaviour: views, theme, copy, the hero rosette and showreel, galleries, the full-size viewer
+/* app.js - page behaviour: views, theme, copy, the showreel, galleries, the full-size viewer
    and the step-by-step demos of the real apps (frames and click targets come from demos.js). */
 (function () {
   'use strict';
@@ -78,7 +78,7 @@
   const effectiveTheme = () => (rootEl.dataset.theme === 'light' || rootEl.dataset.theme === 'dark' ? rootEl.dataset.theme : darkMQ.matches ? 'dark' : 'light');
   function themeChanged() {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', effectiveTheme() === 'light' ? '#f3f5f1' : '#0a0b12');
+    if (m) m.setAttribute('content', effectiveTheme() === 'light' ? '#eef2fd' : '#0c0a22');
     document.dispatchEvent(new Event('themechange'));
   }
   function setTheme(t) {
@@ -121,6 +121,7 @@
       if (!reduceMotion()) el.classList.add('view-anim');
       if (current === 'demos') Demos.pauseAll();
       current = view;
+      document.dispatchEvent(new Event('viewchange'));   // squad.js plays the wipe
       Reel.visible(view === 'profile');
       requestAnimationFrame(syncAll);
     }
@@ -156,61 +157,6 @@
     go(a.dataset.to || a.dataset.go);
   }, true);
   window.addEventListener('hashchange', () => route(location.hash.slice(1)));
-
-  // ================================================================== guilloche rosette behind the hero
-  // Security-printing pattern: bands of sine-modulated rings; two phase-shifted families per band weave the mesh.
-  // Drawn once per size / theme; CSS turns the canvas slowly.
-  const Rosette = (() => {
-    const cv = $('#rosette');
-    if (!cv || !cv.getContext) return { draw() {} };
-    let queued = 0;
-    const BANDS = [   // [inner, outer] as a share of the radius, rings, waves per turn, amplitude, ink, two families?
-      [0.08, 0.24, 14, 10, 0.05, 1, true],
-      [0.30, 0.46, 18, 24, 0.034, 1, true],
-      [0.53, 0.68, 16, 36, 0.026, 2, true],
-      [0.75, 0.93, 22, 64, 0.016, 1, false],
-    ];
-    function ring(ctx, r0, amp, n, phase) {
-      const steps = Math.max(360, n * 14);
-      ctx.beginPath();
-      for (let i = 0; i <= steps; i++) {
-        const t = (i / steps) * Math.PI * 2;
-        const r = r0 + amp * Math.sin(n * t + phase);
-        if (i) ctx.lineTo(r * Math.cos(t), r * Math.sin(t)); else ctx.moveTo(r * Math.cos(t), r * Math.sin(t));
-      }
-      ctx.stroke();
-    }
-    function draw() {
-      queued = 0;
-      const size = cv.clientWidth;
-      if (!size) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const px = Math.round(size * dpr);
-      if (cv.width !== px) { cv.width = px; cv.height = px; }
-      const ctx = cv.getContext('2d');
-      const cs = getComputedStyle(rootEl);
-      const dark = effectiveTheme() === 'dark';
-      const inks = { 1: cs.getPropertyValue('--accent').trim(), 2: cs.getPropertyValue('--accent-2').trim() };
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, size, size);
-      ctx.translate(size / 2, size / 2);
-      ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
-      ctx.lineWidth = Math.max(0.55, size / 1700);
-      const R = size / 2;
-      BANDS.forEach(([a, b, count, n, amp, ink, woven], bi) => {
-        ctx.strokeStyle = inks[ink];
-        ctx.globalAlpha = (dark ? 0.34 : 0.28) * (bi === 3 ? 0.7 : 1);
-        for (let k = 0; k < count; k++) {
-          const r0 = R * (a + ((b - a) * k) / (count - 1));
-          ring(ctx, r0, R * amp, n, k * 0.21);
-          if (woven) ring(ctx, r0, R * amp, n, Math.PI - k * 0.21);
-        }
-      });
-    }
-    window.addEventListener('resize', () => { if (!queued) queued = requestAnimationFrame(draw); });
-    document.addEventListener('themechange', draw);
-    return { draw };
-  })();
 
   // ================================================================== hero showreel: the three real apps in turn
   const Reel = (() => {
@@ -503,7 +449,7 @@
 
   // ================================================================== boot
   const saved = store.get('theme');
-  if (saved === 'light' || saved === 'dark') setTheme(saved); else themeChanged();   // both draw the rosette
+  if (saved === 'light' || saved === 'dark') setTheme(saved); else themeChanged();
   $('#year').textContent = String(new Date().getFullYear());
   route(location.hash.slice(1));
 })();

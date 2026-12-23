@@ -6,8 +6,10 @@ Plain HTML, CSS and JavaScript; no framework, no server, no trackers.
 ```
 src/page.html          markup for all three views
 src/css/               base (tokens, header, viewer), profile, demo (step players), resume (incl. print styles)
+src/css/squad.css      the Vaultguard superhero theme: hero, cards, reveals, opening title, view wipe
+src/js/squad.js        the animated hero scene and heroes (drawn in code, original characters), reveals, counters
 src/js/demos.js        the recorded walkthroughs: steps, captions and click targets (generated, see below)
-src/js/app.js          views, theme, rosette, showreel, galleries, full-size viewer, demo players
+src/js/app.js          views, theme, showreel, galleries, full-size viewer, demo players
 tools/build.py         builds dist/portfolio.html (shareable page) and index.html (standalone)
 tools/build-resume-pdf.ps1   prints the resume view to assets/Harshal_Pawar_Resume.pdf
 assets/shots/          app screenshots for the Projects section, each in -sm (480), -md (1100) and -lg (1920) WebP

@@ -1,10 +1,11 @@
 <a class="sr-only" href="#main">Skip to content</a>
 
+<div class="beam" aria-hidden="true"></div>
 <header class="hdr">
   <div class="wrap">
   <div class="hdr-in">
     <a class="brand" href="#profile" data-go="profile" aria-label="Harshal Pawar, profile">
-      <span class="brand-mark" aria-hidden="true">hp</span>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 120 120"><polygon points="106.8,33 106.8,87 60,114 13.2,87 13.2,33 60,6"/><path d="M36 61l17 17 32-37"/></svg></span>
       <span class="brand-name">Harshal Pawar<small>QA · Payments</small></span>
     </a>
     <nav class="hdr-nav" aria-label="Main">
@@ -25,11 +26,11 @@
   <!-- ======================================================= PROFILE -->
   <div class="view" id="view-profile">
     <div class="hero-band">
-      <canvas class="rosette" id="rosette" aria-hidden="true"></canvas>
+      <canvas class="scene" id="scene" aria-hidden="true"></canvas>
       <section class="hero wrap" aria-labelledby="hero-title">
         <div class="hero-copy">
           <p class="status"><i aria-hidden="true"></i>QA Engineer · Banking &amp; Payment Systems</p>
-          <h1 id="hero-title">I test the systems that <em>move money.</em></h1>
+          <h1 id="hero-title"><span class="w" style="--i:0">When</span> <span class="w" style="--i:1">bugs</span> <span class="w" style="--i:2">attack</span> <span class="w" style="--i:3">payments,</span> <em><span class="w" style="--i:4">I</span> <span class="w" style="--i:5">fight</span> <span class="w" style="--i:6">back.</span></em></h1>
           <p class="lede">
             4+ years of testing ATM, POS, e-commerce, UPI and IMPS transactions for banks, from the ISO&nbsp;8583
             message on the wire to the posting in the core banking system. I also build tools that make
@@ -49,7 +50,26 @@
             <li>ISO 8583 · UPI · IMPS</li>
           </ul>
         </div>
-        <div class="hero-side">
+      </section>
+      <p class="zap" aria-hidden="true">Tap a bug to squash it. Caught: <b id="zap-n">0</b></p>
+    </div>
+    <div class="tape" aria-hidden="true"><div><span>ISO 8583  ⬢  UPI  ⬢  IMPS  ⬢  ATM  ⬢  POS  ⬢  E-commerce  ⬢  NPCI certification  ⬢  RBI compliance  ⬢  Core banking  ⬢  Reversals  ⬢  </span><span>ISO 8583  ⬢  UPI  ⬢  IMPS  ⬢  ATM  ⬢  POS  ⬢  E-commerce  ⬢  NPCI certification  ⬢  RBI compliance  ⬢  Core banking  ⬢  Reversals  ⬢  </span><span>ISO 8583  ⬢  UPI  ⬢  IMPS  ⬢  ATM  ⬢  POS  ⬢  E-commerce  ⬢  NPCI certification  ⬢  RBI compliance  ⬢  Core banking  ⬢  Reversals  ⬢  </span><span>ISO 8583  ⬢  UPI  ⬢  IMPS  ⬢  ATM  ⬢  POS  ⬢  E-commerce  ⬢  NPCI certification  ⬢  RBI compliance  ⬢  Core banking  ⬢  Reversals  ⬢  </span></div></div>
+
+    <div class="wrap">
+      <ul class="proof" aria-label="Highlights">
+        <li><b>4+ yrs</b><span>banking &amp; payments QA</span></li>
+        <li><b>5</b><span>channels: ATM, POS, e-com, UPI, IMPS</span></li>
+        <li><b>230</b><span>automated test cases designed</span></li>
+        <li><b>NPCI</b><span>e-com certification &amp; IMPS go-live</span></li>
+      </ul>
+
+      <section class="footage" aria-labelledby="footage-h">
+        <div>
+          <h2 id="footage-h">Three apps on the front line</h2>
+          <p>I built these desktop tools to catch defects before customers meet them. Pick one to see its screen, or watch the full step-by-step demos.</p>
+          <a class="btn" href="#demos" data-go="demos">Open the demos</a>
+        </div>
+        <div class="reel-side">
           <figure class="reel" id="reel">
             <div class="reel-bar">
               <span class="tl" aria-hidden="true"></span><span class="tl" aria-hidden="true"></span><span class="tl" aria-hidden="true"></span>
@@ -71,18 +91,9 @@
           <p class="term-note">Real screens from my three desktop apps, recorded with sample data.</p>
         </div>
       </section>
-    </div>
-
-    <div class="wrap">
-      <ul class="proof" aria-label="Highlights">
-        <li><b>4+ yrs</b><span>banking &amp; payments QA</span></li>
-        <li><b>5</b><span>channels: ATM, POS, e-com, UPI, IMPS</span></li>
-        <li><b>230</b><span>automated test cases designed</span></li>
-        <li><b>NPCI</b><span>e-com certification &amp; IMPS go-live</span></li>
-      </ul>
 
       <section class="sec" id="about" aria-labelledby="about-h">
-        <div class="sec-head"><p class="eyebrow">About</p><h2 id="about-h">Quality where a bug costs real money</h2></div>
+        <div class="sec-head"><p class="eyebrow">Origin story</p><h2 id="about-h">Quality where a bug costs real money</h2></div>
         <div class="about">
           <div class="prose">
             <p>I am a Software Tester at <strong>Saraswat InfoTech</strong>, testing core banking and payment-switch software for banks. My work sits at the point where a card tap, a UPI request or an IMPS transfer becomes a debit or a credit, where a wrong response code or a missed reversal leaves a customer's money in the wrong place.</p>
@@ -101,7 +112,7 @@
       </section>
 
       <section class="sec" id="skills" aria-labelledby="skills-h">
-        <div class="sec-head"><p class="eyebrow">Skills</p><h2 id="skills-h">What I bring to a test team</h2></div>
+        <div class="sec-head"><p class="eyebrow">Powers</p><h2 id="skills-h">What I bring to a test team</h2></div>
         <div class="chip-tgl" id="skill-tgl" role="group" aria-label="Highlight a skill area">
           <button type="button" aria-pressed="true" data-k="all">All skills</button>
           <button type="button" aria-pressed="false" data-k="test">Testing</button>
@@ -110,15 +121,15 @@
           <button type="button" aria-pressed="false" data-k="auto">Automation</button>
         </div>
         <div class="skills" id="skills-grid">
-          <div class="skill" data-k="test"><h3>Testing</h3><ul><li>Functional &amp; end-to-end</li><li>System integration (SIT)</li><li>Regression</li><li>API testing</li><li>Negative &amp; boundary</li><li>Test case design</li><li>Defect management</li><li>Root cause analysis</li></ul></div>
-          <div class="skill" data-k="pay"><h3>Payments &amp; banking</h3><ul><li>ISO 8583</li><li>ATM / POS / e-com switch</li><li>UPI</li><li>IMPS</li><li>Reversals (0420)</li><li>NPCI certification</li><li>RBI compliance</li><li>Core banking · Swiftcore 6.3</li></ul></div>
-          <div class="skill" data-k="tools"><h3>Tools</h3><ul><li>Postman</li><li>SQL</li><li>MySQL</li><li>SQLDBX</li><li>Azure DevOps</li><li>Redmine</li><li>MS Excel</li></ul></div>
-          <div class="skill" data-k="auto"><h3>Automation</h3><ul><li>Python</li><li>TCP/IP sockets</li><li>Tkinter</li><li>Flask</li><li>unittest</li><li>PyInstaller</li><li>JSON test data</li><li>AI-assisted development</li></ul></div>
+          <div class="skill" data-k="test"><canvas aria-hidden="true"></canvas><h3>Testing</h3><p class="call">Callsign Probe. Finds the weak point.</p><ul><li>Functional &amp; end-to-end</li><li>System integration (SIT)</li><li>Regression</li><li>API testing</li><li>Negative &amp; boundary</li><li>Test case design</li><li>Defect management</li><li>Root cause analysis</li></ul></div>
+          <div class="skill" data-k="pay"><canvas aria-hidden="true"></canvas><h3>Payments &amp; banking</h3><p class="call">Callsign Ledger. Holds the line.</p><ul><li>ISO 8583</li><li>ATM / POS / e-com switch</li><li>UPI</li><li>IMPS</li><li>Reversals (0420)</li><li>NPCI certification</li><li>RBI compliance</li><li>Core banking · Swiftcore 6.3</li></ul></div>
+          <div class="skill" data-k="tools"><canvas aria-hidden="true"></canvas><h3>Tools</h3><p class="call">Callsign Gauge. Right kit, every time.</p><ul><li>Postman</li><li>SQL</li><li>MySQL</li><li>SQLDBX</li><li>Azure DevOps</li><li>Redmine</li><li>MS Excel</li></ul></div>
+          <div class="skill" data-k="auto"><canvas aria-hidden="true"></canvas><h3>Automation</h3><p class="call">Callsign Relay. Never gets tired.</p><ul><li>Python</li><li>TCP/IP sockets</li><li>Tkinter</li><li>Flask</li><li>unittest</li><li>PyInstaller</li><li>JSON test data</li><li>AI-assisted development</li></ul></div>
         </div>
       </section>
 
       <section class="sec" id="experience" aria-labelledby="exp-h">
-        <div class="sec-head"><p class="eyebrow">Experience</p><h2 id="exp-h">Where I have been shipping quality</h2></div>
+        <div class="sec-head"><p class="eyebrow">Missions</p><h2 id="exp-h">Where I have been shipping quality</h2></div>
         <div class="role-head">
           <div><h3>Software Tester</h3><p>Saraswat InfoTech Pvt. Ltd.</p></div>
           <span class="chip">Aug 2022 – Present</span>
@@ -142,7 +153,7 @@
 
       <section class="sec" id="projects" aria-labelledby="proj-h">
         <div class="sec-head">
-          <p class="eyebrow">Projects</p>
+          <p class="eyebrow">Arsenal</p>
           <h2 id="proj-h">Testing tools I built with AI</h2>
           <p>Three desktop tools that turn days of manual banking tests into minutes. Each one started from a problem in my own QA work.</p>
         </div>
@@ -368,7 +379,7 @@
       </section>
 
       <section class="sec" id="education" aria-labelledby="edu-h">
-        <div class="sec-head"><p class="eyebrow">Education</p><h2 id="edu-h">Foundations</h2></div>
+        <div class="sec-head"><p class="eyebrow">Training</p><h2 id="edu-h">Foundations</h2></div>
         <div class="edu">
           <div><span class="chip">2021</span><h3>B.Sc. Information Technology</h3><p>Pillai College of Arts, Commerce &amp; Science · University of Mumbai</p></div>
           <div><span class="chip">2022</span><h3>Software Testing Professional Certification</h3><p>Six-month course in manual testing, SDLC/STLC and the defect life cycle</p></div>
@@ -378,7 +389,7 @@
       <section class="sec" id="contact" aria-labelledby="contact-h">
         <div class="contact">
           <div>
-            <p class="eyebrow">Contact</p>
+            <p class="eyebrow">Send the signal</p>
             <h2 id="contact-h">Hiring for QA in banking, payments or fintech?</h2>
             <p>Let's talk. Email is the quickest way to reach me.</p>
           </div>

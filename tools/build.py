@@ -14,21 +14,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
-CSS = ["base.css", "profile.css", "demo.css", "resume.css"]
-JS = ["demos.js", "app.js"]
+CSS = ["base.css", "profile.css", "demo.css", "resume.css", "squad.css"]
+JS = ["demos.js", "app.js", "squad.js"]
 
 TITLE = "Harshal Pawar Portfolio"
 DESCRIPTION = ("Harshal Pawar, QA Engineer for banking and payment systems: ATM, POS, e-commerce, UPI and IMPS testing, "
                "ISO 8583 and core banking. Includes step-by-step demos of three real testing tools built with AI.")
 FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
          '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..900'
+         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,700;1,800;1,900'
          '&family=Geist+Mono:wght@400..600&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap">')
 THEME_INIT = ("<script>try{var t=localStorage.getItem('theme');"
               "if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>")
-FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' "
-           "fill='%230f1816'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%234fe3c1' stroke-width='2.4' "
-           "stroke-dasharray='3 2.2'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='%23ff72b6'/%3E%3C/svg%3E")
+FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpolygon fill='%23ffb03a' "
+           "points='106.8,33 106.8,87 60,114 13.2,87 13.2,33 60,6'/%3E%3Cpath d='M36 61l17 17 32-37' fill='none' "
+           "stroke='%230c0a22' stroke-width='12'/%3E%3C/svg%3E")
 
 
 def read(p):
@@ -48,7 +48,7 @@ def main():
     artifact = "\n".join([
         f"<title>{TITLE}</title>",
         f'<meta name="description" content="{DESCRIPTION}">',
-        '<meta name="theme-color" content="#f3f5f1">',
+        '<meta name="theme-color" content="#eef2fd">',
         FONTS,
         THEME_INIT,
         f"<style>\n{css}\n</style>",
@@ -71,7 +71,7 @@ def main():
         f'<meta property="og:title" content="{TITLE}">',
         '<meta property="og:description" content="QA Engineer for banking and payment systems, with step-by-step demos of three real testing tools built with AI.">',
         '<meta property="og:type" content="website">',
-        '<meta name="theme-color" content="#f3f5f1">',
+        '<meta name="theme-color" content="#eef2fd">',
         f'<link rel="icon" href="{FAVICON}">',
         FONTS,
         THEME_INIT,
