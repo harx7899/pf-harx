@@ -25,6 +25,7 @@ p { margin: 0; }
 
 .deck, .hub { position: absolute; left: 0; right: 0; bottom: env(safe-area-inset-bottom, 0px); padding: 0 var(--edge) 20px; }
 .cap { font: 600 clamp(20px, 2.2vw, 32px)/1.25 Montserrat, sans-serif; letter-spacing: -.01em; max-width: 26em; text-wrap: balance; }
+.deck .credit { margin: 0 0 6px; text-align: center; font: 500 12px/1.4 Montserrat, sans-serif; color: #e8edf7; opacity: .85; }
 .deck .cap { margin: 0 auto 20px; text-align: center; animation: cap .7s both; } @keyframes cap { from { opacity: 0; transform: translateY(10px); } }
 .ctl { display: flex; align-items: center; gap: 16px; }
 .track { flex: 1; display: flex; gap: 4px; min-width: 0; }

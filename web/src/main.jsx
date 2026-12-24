@@ -52,7 +52,7 @@ function App() {
     {mode === 'film' && shot && <>
       {shot.title && <p className="title film-title" key="t">From Chiplun to code</p>}
       {shot.big && <p className="cgpa" key="c"><b>{shot.big[0]}</b> {shot.big[1]}</p>}
-      <div className="deck"><p className="cap" key={i} aria-live="polite">{shot.cap}</p>
+      <div className="deck">{shot.credit && <p className="credit">{shot.credit}</p>}<p className="cap" key={i} aria-live="polite">{shot.cap}</p>
         <div className="ctl"><Button label={playing ? 'Pause' : 'Play'} isIconOnly variant="ghost" size="lg" icon={<Icon d={playing ? PAUSE : PLAY} />} onClick={toggle} />
           <div className="track" ref={track}>{shots.map((s, n) => { const c = [...ch].reverse().find(x => x[1] <= n); return <button key={n} className={n < i ? 'done' : n === i ? 'now' : ''} onClick={() => { film.current.go(n); if (!film.current.playing) toggle(); }} aria-label={`${c[0]}, scene ${n + 1}`} aria-current={n === i || undefined}><i />{s.chapter && <span>{s.chapter}</span>}</button>; })}</div>
           <Button label="Skip to his apps" variant="secondary" size="lg" onClick={() => film.current.enterHub()} /></div></div></>}

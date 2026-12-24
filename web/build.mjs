@@ -19,7 +19,7 @@ if (!ENTRY) {
 <head>
 <meta charset="utf-8">
 <title>Harshal Pawar Portfolio</title>
-<meta name="claude:search" content="Portfolio of Harshal Pawar, a QA engineer who tests banking and payment systems. It opens as a short animated 3D film: a boy from Chiplun goes to college, graduates, meets AI and builds apps. Visitors then pick one of nine apps around him; he jumps to it and its demo and overview open. Resume and contact are included.">
+<meta name="claude:search" content="Portfolio of Harshal Pawar, a QA engineer who tests banking and payment systems. It opens as a short animated 3D film: a boy runs to school across a real 3D map of Chiplun, studies in Khed and Panvel, starts in ATM support, moves to software testing, meets AI and builds apps. Visitors then pick one of nine apps around him; he jumps to it and its demo and overview open. Resume and contact are included.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Harshal Pawar, QA engineer for banking and payments. A short 3D film of his story, and the nine apps he built.">
 <meta name="theme-color" content="#0b1026">
