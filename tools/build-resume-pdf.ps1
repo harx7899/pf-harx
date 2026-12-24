@@ -1,13 +1,13 @@
-# Rebuilds assets\Harshal_Pawar_Resume.pdf from index.html with Microsoft Edge (headless).
+# Rebuilds assets\Harshal_Pawar_Resume.pdf from tools\resume.html with Microsoft Edge (headless).
 # The page's print styles print only the resume sheet (A4, two pages).
-# Run after "python tools\build.py":   powershell -ExecutionPolicy Bypass -File tools\build-resume-pdf.ps1
+# Run after editing it:  powershell -ExecutionPolicy Bypass -File tools\build-resume-pdf.ps1
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
           "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $edge) { throw 'Microsoft Edge not found.' }
 
-$src = 'file:///' + ((Join-Path $root 'index.html') -replace '\\', '/') + '#resume'
+$src = 'file:///' + ((Join-Path $root 'tools\resume.html') -replace '\\', '/')
 $out = Join-Path $root 'assets\Harshal_Pawar_Resume.pdf'
 $profile = Join-Path $env:TEMP 'resume-pdf-edge'
 New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null
