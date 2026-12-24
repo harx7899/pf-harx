@@ -63,7 +63,8 @@ function matFor(name) {
 }
 
 export async function loadBoy(url, { check = true } = {}) {
-  const buf = await (await fetch(url)).arrayBuffer(); const hl = new DataView(buf).getUint32(0, true);
+  // base64 in JSON: claude.ai does not send .bin files to public visitors
+  const res = await fetch(url); if (!res.ok) throw new Error(url + ' ' + res.status); const raw = atob((await res.json()).b64), u8 = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u8[i] = raw.charCodeAt(i); const buf = u8.buffer; const hl = new DataView(buf).getUint32(0, true);
   const H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))); const o0 = 4 + hl;
   const view = (T, [o, n]) => new T(buf.slice(o0 + o, o0 + o + n * T.BYTES_PER_ELEMENT));
   const root = new THREE.Group(), bones = [], B = {};
