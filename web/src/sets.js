@@ -17,8 +17,8 @@ function stage({ skyOpt, fog, sun, sunColor, sunI, amb, ground, ambI = .6, envI 
 export const box = (w, h, d, col, o = {}) => { const m = new THREE.Mesh(o.r === 0 ? new THREE.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, Math.min(o.r ?? .03, w / 2.1, h / 2.1, d / 2.1)), col.isMaterial ? col : new THREE.MeshStandardMaterial({ color: col, roughness: o.rough ?? .85, metalness: o.metal ?? 0, ...(o.em ? { emissive: o.em, emissiveIntensity: o.ei ?? 1 } : {}) })); m.castShadow = o.cast ?? true; m.receiveShadow = true; if (o.p) m.position.set(...o.p); if (o.ro) m.rotation.set(...o.ro); return m; };
 export function textTex(draw, w = 1024, h = 256) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
 export const FONT = 'Montserrat,Figtree,"Segoe UI",system-ui,sans-serif';
-export function people(n, place, cols, seed = 2) { // simple background figures, always soft-focus
-  const G = new THREE.Group(), r = rnd(seed); const body = new THREE.LatheGeometry([[.001, .50], [.055, .50], [.07, .45], [.16, .42], [.205, .36], [.20, .10], [.21, -.2], [.27, -.72], [.25, -.73], [.10, -.74], [.10, -.92], [.001, -.92]].map(p => new THREE.Vector2(...p)), 18).scale(1.12, 1, .82), head = new THREE.SphereGeometry(.12, 14, 12); const A = new THREE.InstancedMesh(body, new THREE.MeshStandardMaterial({ roughness: .9 }), n), B = new THREE.InstancedMesh(head, new THREE.MeshStandardMaterial({ roughness: .7 }), n), H = new THREE.InstancedMesh(new THREE.SphereGeometry(.128, 14, 10, 0, 6.3, 0, 1.75), new THREE.MeshStandardMaterial({ color: '#17110f', roughness: .6 }), n); const M = new THREE.Matrix4(), P = []; for (let i = 0; i < n; i++) { const p = place(r, i); P.push([...p, r() * 6]); B.setColorAt(i, C(['#8a5b3f', '#a97a5a', '#7a4d34'][i % 3])); A.setColorAt(i, C(cols[i % cols.length])); }
+export function people(n, place, cols, seed = 2) { // simple background figures, grounded with dark shoes
+  const G = new THREE.Group(), r = rnd(seed); const body = new THREE.LatheGeometry([[.001, .50], [.055, .50], [.07, .45], [.16, .42], [.205, .36], [.20, .08], [.23, -.24], [.28, -.78], [.22, -.88], [.17, -.95], [.001, -.95]].map(p => new THREE.Vector2(...p)), 18).scale(1.12, 1, .82), head = new THREE.SphereGeometry(.12, 14, 12); const A = new THREE.InstancedMesh(body, new THREE.MeshStandardMaterial({ roughness: .9 }), n), B = new THREE.InstancedMesh(head, new THREE.MeshStandardMaterial({ roughness: .75 }), n), H = new THREE.InstancedMesh(new THREE.SphereGeometry(.128, 14, 10, 0, 6.3, 0, 1.75), new THREE.MeshStandardMaterial({ color: '#17110f', roughness: .65 }), n); const M = new THREE.Matrix4(), P = []; for (let i = 0; i < n; i++) { const p = place(r, i); P.push([...p, r() * 6]); B.setColorAt(i, C(['#8a5b3f', '#a16d4f', '#7a4d34'][i % 3])); A.setColorAt(i, C(cols[i % cols.length])); }
   for (const o of [A, B, H]) { o.castShadow = true; o.frustumCulled = false; G.add(o); } G.userData.tick = (t, amp = 0) => { P.forEach((p, i) => { const j = amp * Math.max(0, Math.sin(t * 5 + p[3])); M.makeTranslation(p[0], p[1] + .95 + j * .16, p[2]); A.setMatrixAt(i, M); M.makeTranslation(p[0], p[1] + 1.55 + j * .17, p[2]); B.setMatrixAt(i, M); M.makeTranslation(p[0], p[1] + 1.575 + j * .17, p[2] - .012); H.setMatrixAt(i, M); }); A.instanceMatrix.needsUpdate = B.instanceMatrix.needsUpdate = H.instanceMatrix.needsUpdate = true; }; G.userData.tick(0); return G;
 }
 const LEAF = ['#4f7d24', '#3c6a1f', '#6b942c', '#2f5a22', '#86a838'];
@@ -263,8 +263,9 @@ export function home(apps) {
   const laneGeo = new THREE.BoxGeometry(3.2, .08, .08);
   for (let i = 0; i < 14; i++) {
     const lm = new THREE.Mesh(laneGeo, new THREE.MeshBasicMaterial({ color: i % 3 ? '#7dd3fc' : '#ffd28a', transparent: true, opacity: .72 }));
-    const y = 7 + r() * 19, z = -48 - r() * 34, dir = i % 2 ? 1 : -1, sp = 5 + r() * 7;
-    lm.userData = { y, z, dir, sp, off: r() * 140 };
+    const y = 7 + r() * 19, z = -48 - r() * 34, dir = i % 2 ? 1 : -1, sp = 5 + r() * 7, off = r() * 140;
+    lm.userData = { y, z, dir, sp, off };
+    lm.position.set(((off % 140) - 70) * dir, y, z);
     s.add(lm); lanes.push(lm);
   }
 
@@ -320,7 +321,7 @@ export function home(apps) {
     const W = 1.98, Hh = 1.38, col = C(a.color);
     const frame = new THREE.Mesh(new RoundedBoxGeometry(W, Hh, .065, 4, .04), new THREE.MeshStandardMaterial({ color: '#0c1324', roughness: .18, metalness: .7, envMapIntensity: 1.4 }));
     frame.castShadow = true;
-    const mat = new THREE.MeshBasicMaterial({ map: a.tex, color: '#e6e8f0', toneMapped: false });
+    const mat = new THREE.MeshBasicMaterial({ map: a.tex, color: '#eef0f6', toneMapped: false });
     const face = new THREE.Mesh(new THREE.PlaneGeometry(W - .08, Hh - .08), mat); face.position.z = .035;
     const edge = new THREE.Mesh(new RoundedBoxGeometry(W + .05, Hh + .05, .035, 4, .03), new THREE.MeshBasicMaterial({ color: col.clone().multiplyScalar(1.38) })); edge.position.z = -.02;
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: col, transparent: true, opacity: .34, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); halo.scale.set(3.8, 3.0, 1); halo.position.z = -.22;
