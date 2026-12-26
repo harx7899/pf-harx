@@ -26,16 +26,21 @@ export function shade(mat, { wrap = 0, rim = .25, rimColor = '#ffd9b0', check = 
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvTint=tint;vRest=position;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uRim;varying vec4 vTint;varying vec3 vRest;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        vec3 tc=pow(vTint.rgb,vec3(2.2));
+        vec3 tc=pow(max(vTint.rgb,vec3(1e-4)),vec3(2.2));
         ${check ? `vec2 cq=vec2(vRest.x,vRest.y)*52.;vec2 cw=smoothstep(.62,.70,abs(fract(cq)-.5)*2.);vec2 ct=smoothstep(.90,.94,abs(fract(cq*.5+.25)-.5)*2.);
         tc=mix(tc,vec3(.12,.26,.50),max(cw.x,cw.y)*.42+cw.x*cw.y*.3);tc=mix(tc,vec3(.62,.12,.08),max(ct.x,ct.y)*.55);` : ''}
         ${weave ? `tc*=.93+.07*sin(vRest.x*2600.)*sin(vRest.y*2600.);` : ''}
         diffuseColor.rgb*=tc;`)
-      .replace('#include <aomap_fragment>', `float aoV=vTint.a;reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(aoV),.95);reflectedLight.directDiffuse*=mix(1.,aoV,.38);reflectedLight.indirectSpecular*=aoV;`)
+      .replace('#include <aomap_fragment>', `float aoV=clamp(vTint.a,0.,1.);reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(aoV),.95);reflectedLight.directDiffuse*=mix(1.,aoV,.38);reflectedLight.indirectSpecular*=aoV;`)
       .replace('#include <opaque_fragment>', `
-        float fr=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);
+        float vLen=length(vViewPosition);float nLen=length(normal);
+        vec3 vDir=vLen>1e-5?vViewPosition/vLen:vec3(0.,0.,1.);
+        vec3 nDir=nLen>1e-5?normal/nLen:vec3(0.,0.,1.);
+        float fr=pow(max(1.-saturate(dot(vDir,nDir)),1e-4),3.);
         outgoingLight+=uRim*fr*aoV*(diffuseColor.rgb*.8+.12);
         ${wrap ? `float lum=dot(reflectedLight.directDiffuse,vec3(.33));outgoingLight+=diffuseColor.rgb*vec3(.55,.16,.07)*${wrap.toFixed(2)}*smoothstep(.0,.10,lum)*(1.-smoothstep(.10,.42,lum));` : ''}
+        if(!(outgoingLight.r>=0.&&outgoingLight.g>=0.&&outgoingLight.b>=0.))outgoingLight=diffuseColor.rgb*.25;
+        outgoingLight=clamp(outgoingLight,vec3(0.),vec3(8.));
         #include <opaque_fragment>`);
   };
   mat.customProgramCacheKey = () => ['s', wrap, check, weave].join();
@@ -82,7 +87,7 @@ export async function loadBoy(url, { check = true } = {}) {
     g.setAttribute('tint', new THREE.BufferAttribute(view(Uint8Array, m.c), 4, true));
     g.setAttribute('skinIndex', new THREE.BufferAttribute(view(Uint8Array, m.si), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(view(Uint8Array, m.sw), 4, true));
     g.computeVertexNormals();
-    if (m.centre) { const uv = new Float32Array(m.n * 2); for (let i = 0; i < m.n; i++) { const s = m.centre[0] > 0 ? 1 : 1; uv[i * 2] = .5 + (P[i * 3] - m.centre[0]) / m.radius / 2 * .92 * s; uv[i * 2 + 1] = .5 + (P[i * 3 + 1] - m.centre[1]) / m.radius / 2 * .92; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
+    if (m.centre) { const uv = new Float32Array(m.n * 2); for (let i = 0; i < m.n; i++) { uv[i * 2] = .5 + (P[i * 3] - m.centre[0]) / m.radius / 2 * .92; uv[i * 2 + 1] = .5 + (P[i * 3 + 1] - m.centre[1]) / m.radius / 2 * .92; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); }
     const keys = Object.keys(m.m); const dict = {};
     if (keys.length) {
       g.morphTargetsRelative = true; g.morphAttributes.position = [];

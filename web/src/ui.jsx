@@ -70,7 +70,7 @@ export function Contact() {
 }
 const About = () => <div className="prose"><div>{ME.ABOUT.map(p => <Text as="p" display="block" key={p}>{p}</Text>)}</div><div><H>How I built the apps</H><Text as="p" display="block">{ME.AI_NOTE}</Text></div><div><H>Skills</H><Rows of={ME.SKILLS} /></div></div>;
 const Resume = () => <div className="prose">
-  <div className="cv-top"><Heading level={3} type="display-2">Harshal Avinash Pawar</Heading><Text display="block">QA Engineer · Banking &amp; Payment Systems</Text><Text color="secondary" display="block">Kamothe, Navi Mumbai – 410209 · +91 79773 05792 · {ME.EMAIL} · <Link href={ME.LINKEDIN} target="_blank" rel="noopener noreferrer">linkedin.com/in/harshal-pawar</Link></Text>{!window.HOSTED && <Button label="Open the PDF" variant="secondary" href={ME.PDF} target="_blank" />}</div>
+  <div className="cv-top"><Heading level={3} type="display-2">Harshal Avinash Pawar</Heading><Text display="block">QA Engineer · Banking &amp; Payment Systems</Text><Text color="secondary" display="block">Kamothe, Navi Mumbai – 410209 · +91 79773 05792 · {ME.EMAIL} · <Link href={ME.LINKEDIN} target="_blank" rel="noopener noreferrer">linkedin.com/in/harshal-pawar</Link></Text>{!window.HOSTED && <Button label="Open the PDF" variant="secondary" href={ME.PDF} target="_blank" rel="noopener noreferrer" />}</div>
   <div><H>Summary</H><Text as="p" display="block">{ME.SUMMARY}</Text></div>
   <div><H>{ME.JOB.title}, {ME.JOB.at}</H><Text type="supporting" display="block">{ME.JOB.when}</Text><ul>{ME.JOB.did.map(d => <li key={d}><Text>{d}</Text></li>)}</ul></div>
   <div><H>Key projects</H><Rows of={ME.PROJECTS} /></div><div><H>Core skills</H><Rows of={ME.SKILLS} /></div><div><H>Education and certification</H><Rows of={ME.EDUCATION} /></div></div>;
