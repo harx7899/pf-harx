@@ -20,8 +20,8 @@ function App() {
   const cv = useRef(null), film = useRef(null), track = useRef(null), rail = useRef(null), back = useRef(null);
   const wasPlaying = useRef(false), nextTimer = useRef(null), modeRef = useRef('load'), openRef = useRef(-1), pageRef = useRef(null);
   const [load, setLoad] = useState(0), [loadStage, setLoadStage] = useState('Setting the scene'), [flat, setFlat] = useState(() => !gl()), [mode, setMode] = useState('load'), [shot, setShot] = useState(null), [i, setI] = useState(-1), [playing, setPlaying] = useState(true);
-  const [open, setOpen] = useState(-1), [page, setPage] = useState(null), [sel, setSel] = useState(-1), [shots, setShots] = useState([]), [skipEarly, setSkipEarly] = useState(false);
-  const skipEarlyRef = useRef(false);
+  const [open, setOpen] = useState(-1), [page, setPage] = useState(null), [sel, setSel] = useState(-1), [shots, setShots] = useState([]), [skipEarly, setSkipEarly] = useState(false), [act, setAct] = useState('village'), [cutPulse, setCutPulse] = useState(null);
+  const skipEarlyRef = useRef(false), cutTimer = useRef(null);
   modeRef.current = mode; openRef.current = open; pageRef.current = page;
 
   const applyHash = useCallback((h, F, isInit = false) => {
@@ -63,7 +63,9 @@ function App() {
         F = film.current = window.FILM = new Film(cv.current, APPS.map(a => ({ ...a, thumb: `assets/demo/${a.thumb}-md.webp` })), 'assets/film3d/', {
           progress: (p, label) => { if (!dead) { setLoad(p); if (label) setLoadStage(label); } },
           shot: (n, s) => { if (!dead) { setI(n); setShot(s); setMode('film'); } },
-          end: () => { if (!dead) { setMode('hub'); setShot(null); setPlaying(true); } },
+          act: a => { if (!dead) setAct(a); },
+          cut: (style, dur) => { if (!dead) { clearTimeout(cutTimer.current); setCutPulse({ style, dur, k: Math.random() }); cutTimer.current = setTimeout(() => setCutPulse(null), dur * 1000 + 80); } },
+          end: () => { if (!dead) { setMode('hub'); setShot(null); setPlaying(true); setAct('future'); } },
           pick: n => { if (!dead) setSel(n); },
           open: n => { if (!dead) setOpen(n); },
           hover() { },
@@ -78,7 +80,7 @@ function App() {
         }
       } catch (e) { console.error(e); if (!dead) { setFlat(true); setMode('hub'); } }
     })();
-    return () => { dead = true; clearTimeout(nextTimer.current); F?.dispose?.(); if (film.current === F) film.current = null; };
+    return () => { dead = true; clearTimeout(nextTimer.current); clearTimeout(cutTimer.current); F?.dispose?.(); if (film.current === F) film.current = null; };
   }, []);
 
   useEffect(() => {
@@ -128,8 +130,9 @@ function App() {
   const skipFromLoad = () => { skipEarlyRef.current = true; setSkipEarly(true); if (film.current?.ready) { film.current.enterHub(true); } };
   useEffect(() => { if (sel >= 0) rail.current?.children[sel]?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); }, [sel]);
   const ch = shots.map((s, n) => [s.chapter, n]).filter(c => c[0]);
-  return <main className={`stage ${mode} ${flat ? 'flat' : ''} ${sel >= 0 ? 'busy' : ''} ${!playing && mode === 'film' ? 'paused' : ''}`}>
+  return <main className={`stage ${mode} act-${act} ${flat ? 'flat' : ''} ${sel >= 0 ? 'busy' : ''} ${!playing && mode === 'film' ? 'paused' : ''}`}>
     {!flat && <canvas ref={cv} role="img" aria-label="Animated 3D film of Harshal’s story. The captions below tell it in words." />}
+    {cutPulse && <div key={cutPulse.k} className={`cut-veil s${cutPulse.style}`} style={{ animationDuration: `${cutPulse.dur}s` }} aria-hidden="true" />}
     <header className="top"><h1 className="who"><b>Harshal Pawar</b><span>QA engineer, banking and payments</span></h1>
       <nav aria-label="More"><Button label="About" variant="ghost" onClick={() => show('about')} /><Button label="Resume" variant="ghost" onClick={() => show('resume')} /><Button label="Contact" variant="secondary" onClick={() => show('contact')} /></nav></header>
     {mode === 'load' && <div className="loading" role="status"><p className="eyebrow">A short 3D film</p><p className="title">From Chiplun to code</p><div className="bar"><i style={{ transform: `scaleX(${load})` }} /></div><span className="load-meta">{skipEarly ? 'Opening his apps…' : `${loadStage}, ${Math.round(load * 100)}%`}</span><div className="load-skip"><Button label="Skip to his apps" variant="secondary" size="lg" onClick={skipFromLoad} /></div></div>}

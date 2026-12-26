@@ -16,7 +16,63 @@ const HZ = q => q > 1.7 ? 9.0 : Math.min(12.5, 9.0 * 1.74 / q);
 const mv = (a, b, t) => a.map((x, i) => mix(x, b[i], t));
 
 const Sanitize = { uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 u;void main(){vec4 c=texture2D(tDiffuse,u);vec3 r=c.rgb;if(!(r.r>=0.&&r.g>=0.&&r.b>=0.))r=vec3(0.);gl_FragColor=vec4(min(r,vec3(6.)),1.);}' };
-const Grade = { uniforms: { tDiffuse: { value: null }, v: { value: .34 }, w: { value: new THREE.Vector3(1.02, 1, .98) } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform sampler2D tDiffuse;uniform float v;uniform vec3 w;varying vec2 u;void main(){vec4 c=texture2D(tDiffuse,u);vec2 q=u-.5;c.rgb*=1.-v*smoothstep(.18,.62,dot(q,q)*1.5);float l=dot(c.rgb,vec3(.3,.59,.11));c.rgb=mix(vec3(l),c.rgb,1.10)*w;gl_FragColor=c;}` };
+const TransitionPass = {
+  uniforms: { tDiffuse: { value: null }, tPrev: { value: null }, uMix: { value: 1 }, uStyle: { value: 0 }, uAspect: { value: 1.6 } },
+  vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `uniform sampler2D tDiffuse,tPrev;uniform float uMix,uStyle,uAspect;varying vec2 u;
+    void main(){
+      vec4 cur=texture2D(tDiffuse,u);
+      if(uMix>=0.999){gl_FragColor=cur;return;}
+      vec4 prv=texture2D(tPrev,u);
+      if(!(prv.r>=0.&&prv.g>=0.&&prv.b>=0.))prv=vec4(0.,0.,0.,1.);
+      float m=smoothstep(0.,1.,uMix);
+      vec3 col=mix(prv.rgb,cur.rgb,m);
+      if(uStyle>1.5){
+        vec2 p=(u-vec2(.58,.48))*vec2(uAspect,1.);
+        float d=length(p);
+        float maxR=length(vec2(.58*uAspect,.52))+.22;
+        float rad=m*maxR;
+        float mask=smoothstep(rad-.22,rad+.04,d);
+        float rr=(d-rad)*8.5;
+        float ring=exp(-rr*rr)*sin(m*3.14159);
+        col=mix(cur.rgb,prv.rgb,mask);
+        col+=mix(vec3(.22,.86,1.0),vec3(1.0,.80,.46),.38)*ring*1.45;
+      } else if(uStyle>0.5){
+        float bell=sin(m*3.14159);
+        col+=vec3(1.0,.84,.58)*bell*.14;
+      }
+      gl_FragColor=vec4(min(col,vec3(6.)),1.);
+    }`
+};
+const CinemaGrade = {
+  uniforms: { tDiffuse: { value: null }, v: { value: .28 }, w: { value: new THREE.Vector3(1.03, 1.0, .96) }, sat: { value: 1.12 }, grain: { value: .014 }, chroma: { value: 0 }, t: { value: 0 } },
+  vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `uniform sampler2D tDiffuse;uniform float v,sat,grain,chroma,t;uniform vec3 w;varying vec2 u;
+    float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+    void main(){
+      vec2 q=u-.5;float d2=dot(q,q);
+      vec3 col;
+      if(chroma>0.0001){
+        vec2 off=q*chroma;
+        col=vec3(texture2D(tDiffuse,u+off).r,texture2D(tDiffuse,u).g,texture2D(tDiffuse,u-off).b);
+      } else col=texture2D(tDiffuse,u).rgb;
+      col*=1.-v*smoothstep(.16,.64,d2*1.55);
+      float l=dot(col,vec3(.30,.59,.11));
+      col=mix(vec3(l),col,sat)*w;
+      if(grain>0.0005){col+=(h(u*917.+fract(t*13.7))-.5)*grain;}
+      gl_FragColor=vec4(clamp(col,0.,1.),1.);
+    }`
+};
+const GRADES = {
+  chiplun: { w: [1.05, 1.01, .94], sat: 1.14, v: .25, grain: .016, act: 'village' },
+  town:    { w: [1.03, 1.01, .96], sat: 1.12, v: .24, grain: .013, act: 'village' },
+  konkan:  { w: [1.01, 1.02, 1.02], sat: 1.12, v: .26, grain: .011, act: 'journey' },
+  train:   { w: [1.08, .99, .91], sat: 1.18, v: .30, grain: .018, act: 'journey' },
+  college: { w: [1.02, 1.01, .99], sat: 1.13, v: .22, grain: .011, act: 'college' },
+  office:  { w: [.95, 1.01, 1.06], sat: 1.12, v: .32, grain: .009, act: 'work' },
+  room:    { w: [.94, .99, 1.07], sat: 1.15, v: .35, grain: .015, act: 'ai' },
+  home:    { w: [.97, 1.02, 1.05], sat: 1.16, v: .23, grain: .004, act: 'future' },
+};
 
 export class Film {
   /* on: { shot(i, shot), end(), progress(p, label), pick(i, app), hover(i) } */
@@ -31,7 +87,20 @@ export class Film {
     const stageLabels = { chiplun: 'Building Chiplun', train: 'Laying the viaduct', college: 'Preparing Pillai College', room: 'Setting the night room', home: 'Launching 2050 workspace' };
     this.sets = {}; for (const k of ['chiplun', 'train', 'college', 'room', 'home']) { this.sets[k] = S[k](k === 'home' ? this.apps : undefined, this.portrait); await beat(stageLabels[k]); }
     for (const [k, f, lbl] of [['town', () => town(mapA), 'Mapping Chiplun'], ['konkan', () => konkan(mapB), 'Mapping the Konkan'], ['office', office, 'Opening ATM monitoring room']]) { this.sets[k] = f(); await beat(lbl); } this.sets.chiplun.scene.add(A.kid.root); this.sets.college.scene.add(A.grad.root); this.sets.room.scene.add(A.dev.root);
-    if (!small) { const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); const C = this.C = new EffectComposer(R, rt); this.rp = new RenderPass(this.sets.chiplun.scene, this.cam); this.san = new ShaderPass(Sanitize); this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .22, .55, .92); this.grade = new ShaderPass(Grade); C.addPass(this.rp); C.addPass(this.san); C.addPass(this.bloom); C.addPass(new OutputPass()); C.addPass(this.grade); }
+    if (!small) {
+      const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+      this.prevRT = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType });
+      const C = this.C = new EffectComposer(R, rt);
+      this.rp = new RenderPass(this.sets.chiplun.scene, this.cam);
+      this.san = new ShaderPass(Sanitize);
+      this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .22, .55, .92);
+      this.trans = new ShaderPass(TransitionPass);
+      this.trans.uniforms.tPrev.value = this.prevRT.texture;
+      this.grade = new ShaderPass(CinemaGrade);
+      C.addPass(this.rp); C.addPass(this.san); C.addPass(this.bloom); C.addPass(this.trans); C.addPass(new OutputPass()); C.addPass(this.grade);
+    }
+    this.transU = 1; this.transDur = .65; this.transStyle = 0; this.curKey = 'chiplun';
+    this.curGrade = { w: [1.05, 1.01, .94], sat: 1.14, v: .25, grain: .016 };
     this.resize(); addEventListener('resize', this._r = () => this.resize()); this.bind(); for (const k in this.sets) { this.cam.position.set(0, 2, 8); R.compile(this.sets[k].scene, this.cam); } await beat('Warming up scenes'); await beat('Ready');
     this.ready = true;
     this.clock = performance.now(); this.slow = 0; const loop = now => { this.raf = requestAnimationFrame(loop); const dt = Math.min(.05, (now - this.clock) / 1000); const real = now - this.clock; this.clock = now; if (document.hidden || this.covered) return; this.governor(real); this.step(dt); this.render(); }; this.raf = requestAnimationFrame(loop);
@@ -42,6 +111,7 @@ export class Film {
     if (this._pu) removeEventListener('pointerup', this._pu);
     if (this._pm) this.canvas.removeEventListener('pointermove', this._pm);
     if (this._pd) this.canvas.removeEventListener('pointerdown', this._pd);
+    this.prevRT?.dispose?.();
     this.C?.dispose?.();
     this.R?.dispose?.();
   }
@@ -55,15 +125,61 @@ export class Film {
     }
   }
   async textures() { return Promise.all(this.apps.map(a => new Promise(res => { const c = document.createElement('canvas'); c.width = 768; c.height = 528; const g = c.getContext('2d'); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const draw = im => { g.fillStyle = '#12162a'; g.fillRect(0, 0, 768, 528); if (im) { const h = 412, k = Math.max(768 / im.width, h / im.height), w = im.width * k; g.save(); g.beginPath(); g.rect(0, 116, 768, h); g.clip(); g.drawImage(im, Math.min(0, (768 - w) * .0), 116, w, im.height * k); g.restore(); } g.fillStyle = a.color; g.fillRect(0, 0, 768, 116); g.fillStyle = a.ink || '#fff'; g.textBaseline = 'middle'; let z = 58; do { g.font = `700 ${z}px ${S.FONT}`; z -= 2; } while (g.measureText(a.short).width > 700 && z > 30); g.fillText(a.short, 32, 62); t.needsUpdate = true; res(t); }; const im = new Image(); im.onload = () => draw(im); im.onerror = () => draw(null); im.src = a.thumb; }))); }
-  resize() { const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight; this.R.setPixelRatio(this.dpr); this.R.setSize(w, h, false); if (this.C) { this.C.setPixelRatio(this.dpr); this.C.setSize(w, h); this.bloom.resolution.set(w / 2, h / 2); } this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  resize() { const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight; this.R.setPixelRatio(this.dpr); this.R.setSize(w, h, false); if (this.C) { this.C.setPixelRatio(this.dpr); this.C.setSize(w, h); this.bloom.resolution.set(w / 2, h / 2); this.prevRT?.setSize(Math.max(4, Math.floor(w * this.dpr)), Math.max(4, Math.floor(h * this.dpr))); } this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  capturePrev() {
+    if (!this.scene || this.calm) return;
+    if (this.C && this.prevRT) {
+      const oldTarget = this.R.getRenderTarget();
+      this.R.setRenderTarget(this.prevRT);
+      this.R.render(this.scene, this.cam);
+      this.R.setRenderTarget(oldTarget);
+    }
+  }
+  startTransition(dur = .65, style = 0) {
+    if (this.calm) { this.transU = 1; return; }
+    if (this.C && this.prevRT) { this.transU = 0; this.transDur = dur; this.transStyle = style; }
+    else this.on.cut?.(style, dur);
+  }
+  updateGrade(dt) {
+    const tgt = GRADES[this.curKey] || GRADES.chiplun;
+    const e = this.calm ? 1 : (1 - Math.exp(-dt * 2.8));
+    const cg = this.curGrade;
+    for (let k = 0; k < 3; k++) cg.w[k] += (tgt.w[k] - cg.w[k]) * e;
+    cg.sat += (tgt.sat - cg.sat) * e; cg.v += (tgt.v - cg.v) * e; cg.grain += (tgt.grain - cg.grain) * e;
+    if (this.grade) {
+      const gu = this.grade.uniforms;
+      gu.w.value.set(cg.w[0], cg.w[1], cg.w[2]);
+      gu.sat.value = cg.sat; gu.v.value = cg.v; gu.grain.value = this.calm ? 0 : cg.grain;
+      gu.t.value = this.t;
+      const bell = this.transU < 1 ? Math.sin(this.transU * Math.PI) : 0;
+      gu.chroma.value = this.transStyle === 2 ? bell * .0032 : 0;
+    }
+    if (this.trans) {
+      const tu = this.trans.uniforms;
+      tu.uMix.value = this.transU; tu.uStyle.value = this.transStyle; tu.uAspect.value = this.cam.aspect;
+    }
+  }
   render() { const s = this.scene; if (!s) return; if (this.C) { this.rp.scene = s; this.C.render(); } else this.R.render(s, this.cam); }
-  use(k) { this.set = this.sets[k]; this.scene = this.set.scene; this.R.shadowMap.needsUpdate = true; if (k === 'home' || k === 'room' || k === 'office') this.scene.add(this.A.dev.root); if (k === 'chiplun' || k === 'town') { this.scene.add(this.A.kid.root); this.A.kid.root.scale.setScalar(k === 'town' ? 1.5 : 1); } if (this.bloom) { this.bloom.strength = k === 'home' ? .40 : k === 'room' ? .44 : .16; this.bloom.threshold = k === 'home' ? 1.0 : k === 'room' ? .88 : .95; } }
+  use(k) { this.curKey = k; this.set = this.sets[k]; this.scene = this.set.scene; this.R.shadowMap.needsUpdate = true; this.on.act?.(GRADES[k]?.act || 'village'); if (k === 'home' || k === 'room' || k === 'office') this.scene.add(this.A.dev.root); if (k === 'chiplun' || k === 'town') { this.scene.add(this.A.kid.root); this.A.kid.root.scale.setScalar(k === 'town' ? 1.5 : 1); } if (this.bloom) { this.bloom.strength = k === 'home' ? .38 : k === 'room' ? .42 : k === 'train' ? .22 : .15; this.bloom.threshold = k === 'home' ? .96 : k === 'room' ? .88 : k === 'train' ? .90 : .95; } }
   view(p, l, fov = 35) { // same framing on tall screens: widen the lens
     const a = this.cam.aspect; const f = a < 1.5 ? 2 * Math.atan(Math.tan(fov * Math.PI / 360) * Math.min(1.75, Math.pow(1.5 / a, .62))) * 180 / Math.PI : fov; if (Math.abs(this.cam.fov - f) > .01) { this.cam.fov = f; this.cam.updateProjectionMatrix(); } const t = this.calm ? 0 : this.t; this.cam.position.set(p[0] + Math.sin(t * .7) * .012, p[1] + Math.sin(t * .9 + 1) * .010, p[2]); this.look.set(...l); this.cam.lookAt(this.look); }
   play() { this.playing = true; if (this.i < 0) this.go(0); } pause() { this.playing = false; }
-  go(i) { this.timers = []; this.act = null; this.busy = false; this.mode = 'film'; this.i = i; this.shotT = 0; const s = SHOTS[i]; this.use(s.set); this.flags = {}; s.start?.(this); this.on.shot(i, s); }
+  go(i, instant = false) {
+    const prevKey = this.curKey, hasPrev = !!this.scene && !instant && this.i !== -1;
+    if (hasPrev) this.capturePrev();
+    this.timers = []; this.act = null; this.busy = false; this.mode = 'film'; this.i = i; this.shotT = 0;
+    const s = SHOTS[i]; this.use(s.set); this.flags = {}; s.start?.(this);
+    if (hasPrev) {
+      const portal = prevKey === 'room' && s.set === 'home';
+      const warm = ['chiplun', 'town', 'konkan', 'train'].includes(s.set) || ['chiplun', 'town', 'konkan', 'train'].includes(prevKey);
+      this.startTransition(portal ? 1.35 : warm && prevKey !== s.set ? .88 : prevKey !== s.set ? .72 : .42, portal ? 2 : warm ? 1 : 0);
+    } else this.transU = 1;
+    this.on.shot(i, s);
+  }
   step(dt) {
     const live = this.playing || this.mode === 'hub'; const d = live ? dt : 0; this.t += d; time.value = this.calm && this.mode === 'hub' ? 0 : this.t;
+    if (this.transU < 1) this.transU = Math.min(1, this.transU + (dt || .016) / Math.max(.1, this.transDur));
+    this.updateGrade(dt);
     if (this.mode === 'film' && this.i >= 0) { const s = SHOTS[this.i]; this.shotT += d; const u = cl(this.shotT / s.dur); s.run(this, u, this.shotT, d); this.set.labels?.(this.cam, d, this.t); this.set.tick(this.t, d); this.on.tick?.(this.i, u); if (this.shotT >= s.dur) { if (this.i + 1 < SHOTS.length) this.go(this.i + 1); else this.enterHub(); } }
     else if (this.mode === 'hub') { this.hubStep(d); this.set.tick(this.calm ? 0 : this.t, d); }
   }
@@ -71,7 +187,17 @@ export class Film {
   place(a, x, z, ry = 0, y = null) { a.root.position.set(x, y ?? (this.set.H ? this.set.H(x, z) : 0), z); a.root.rotation.y = ry; this.set.focus(a.root.position); }
 
   /* ---- hub ---- */
-  enterHub(quick) { this.timers = []; this.act = null; this.sel = -1; this.use('home'); this.mode = 'hub'; this.playing = true; this.set.show(99); const d = this.A.dev; d.root.visible = true; if (quick || !this.hubReady) { this.place(d, 0, 1.0, 0); d.look = null; d.play(quick && !this.calm ? 'wave' : 'hips', {}, quick ? 0 : .4); if (!this.calm) this.after(2.6, () => !this.busy && this.mode === 'hub' && d.play('hips', {}, .5)); } this.hubReady = true; this.busy = false; this.camP = null; if (quick) this.set.panels.forEach(p => p.g.userData.pop = 1); this.i = SHOTS.length; this.on.end(); }
+  enterHub(quick) {
+    const fromFilm = !quick && this.mode === 'film' && this.scene;
+    if (fromFilm) this.capturePrev();
+    this.timers = []; this.act = null; this.sel = -1; this.use('home'); this.mode = 'hub'; this.playing = true; this.set.show(99);
+    const d = this.A.dev; d.root.visible = true;
+    if (quick || !this.hubReady) { this.place(d, 0, 1.0, 0); d.look = null; d.play(quick && !this.calm ? 'wave' : 'hips', {}, quick ? 0 : .4); if (!this.calm) this.after(2.6, () => !this.busy && this.mode === 'hub' && d.play('hips', {}, .5)); }
+    this.hubReady = true; this.busy = false; this.camP = null;
+    if (quick) { this.set.panels.forEach(p => p.g.userData.pop = 1); this.transU = 1; }
+    else if (fromFilm) this.startTransition(.75, 0);
+    this.i = SHOTS.length; this.on.end();
+  }
   after(s, f) { (this.timers ||= []).push([this.t + s, f]); }
   pick(i) { // turn, run, jump, tap, open
     if (this.mode !== 'hub') this.enterHub(true); if (this.busy) return; this.busy = true; this.sel = i; const P = this.set.panels[i], d = this.A.dev, u = P.g.userData; const to = V(P.g.position.x, 0, P.g.position.z).addScaledVector(P.nrm, .62); this.act = { to, P, d, st: 'turn', t: 0, i }; this.panTo = this.portrait ? P.g.position.x : 0; this.on.pick(i);
