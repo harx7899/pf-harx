@@ -194,9 +194,9 @@ const SPOTS = [[-1.20, 0], [-1.04, 1], [-.62, 0], [-.52, 1], [0, 1], [.52, 1], [
 /* ---------- 5. The 2050 Future Sanctuary: glass deck by the water, holographic skyline & nine app monoliths ---------- */
 export function home(apps) {
   const st = stage({
-    skyOpt: { top: '#050b24', mid: '#102f58', low: '#2a5a75', cloud: .28, cloudColor: '#426582', stars: 1.0, sunColor: '#b57b58' },
+    skyOpt: { top: '#050b24', mid: '#102f58', low: '#2a5a75', cloud: .28, cloudColor: '#426582', stars: 1.0, sunColor: '#6b4a38' },
     fog: ['#0c1c36', .0076],
-    sun: [-.52, .18, -.84], sunColor: '#ffba82', sunI: 1.25,
+    sun: [-.92, .16, -.36], sunColor: '#ffba82', sunI: 1.25,
     amb: '#64c6ea', ground: '#151c2e', ambI: .95, envI: .72, shadow: 12, rimColor: '#67e8f9', rimI: .75
   }), s = st.scene, r = rnd(41);
   // Balanced hero key light + gentle warm Konkan-memory bounce
@@ -218,8 +218,8 @@ export function home(apps) {
   const bay = N.water(340, 220, '#061124', .16); bay.material.metalness = .18; bay.material.envMapIntensity = .65; bay.position.set(0, -.55, -72); s.add(bay);
   const horizonGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: '#38bdf8', transparent: true, opacity: .28, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
   horizonGlow.position.set(0, 6.5, -116); horizonGlow.scale.set(200, 32, 1); s.add(horizonGlow);
-  const goldHorizon = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: '#ffa86b', transparent: true, opacity: .20, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-  goldHorizon.position.set(-34, 4.0, -114); goldHorizon.scale.set(96, 20, 1); s.add(goldHorizon);
+  const goldHorizon = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: '#ffa86b', transparent: true, opacity: .11, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  goldHorizon.position.set(-46, 2.5, -114); goldHorizon.scale.set(80, 16, 1); s.add(goldHorizon);
 
   // Distant Konkan hills fused softly with slender 2050 crystalline glass spires
   const HH = (x, z) => (Math.exp(-(((x + 48) / 42) ** 2)) * 18 + Math.exp(-(((x - 52) / 44) ** 2)) * 15 + Math.exp(-((x / 76) ** 2)) * 4) * Math.min(1, Math.max(0, (-z - 90) / 48)) - 1.2;
