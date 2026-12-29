@@ -1,5 +1,6 @@
 /* Loads a character file made by tools/film3d/char.py and gives it bones, materials and facial shapes. */
 import * as THREE from 'three';
+import { surface } from './surface.js';
 
 const eyeTex = (() => {
   let t; return () => {
@@ -19,7 +20,7 @@ const eyeTex = (() => {
 })();
 
 /* Adds a warm light wrap (skin) or a soft rim (cloth, hair), ambient shade from vertex alpha, and optional woven checks. */
-export function shade(mat, { wrap = 0, rim = .25, rimColor = '#ffd9b0', check = 0, weave = 0 } = {}) {
+export function shade(mat, { wrap = 0, rim = .25, rimColor = '#ffd9b0', check = 0 } = {}) {
   mat.onBeforeCompile = s => {
     s.uniforms.uRim = { value: new THREE.Color(rimColor).multiplyScalar(rim) }; mat.userData.rim = s.uniforms.uRim;
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 tint;varying vec4 vTint;varying vec3 vRest;`)
@@ -29,7 +30,6 @@ export function shade(mat, { wrap = 0, rim = .25, rimColor = '#ffd9b0', check = 
         vec3 tc=pow(vTint.rgb,vec3(2.2));
         ${check ? `vec2 cq=vec2(vRest.x,vRest.y)*52.;vec2 cw=smoothstep(.62,.70,abs(fract(cq)-.5)*2.);vec2 ct=smoothstep(.90,.94,abs(fract(cq*.5+.25)-.5)*2.);
         tc=mix(tc,vec3(.12,.26,.50),max(cw.x,cw.y)*.42+cw.x*cw.y*.3);tc=mix(tc,vec3(.62,.12,.08),max(ct.x,ct.y)*.55);` : ''}
-        ${weave ? `tc*=.93+.07*sin(vRest.x*2600.)*sin(vRest.y*2600.);` : ''}
         diffuseColor.rgb*=tc;`)
       .replace('#include <aomap_fragment>', `float aoV=vTint.a;reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(aoV),.95);reflectedLight.directDiffuse*=mix(1.,aoV,.38);reflectedLight.indirectSpecular*=aoV;`)
       .replace('#include <opaque_fragment>', `
@@ -38,7 +38,7 @@ export function shade(mat, { wrap = 0, rim = .25, rimColor = '#ffd9b0', check = 
         ${wrap ? `float lum=dot(reflectedLight.directDiffuse,vec3(.33));outgoingLight+=diffuseColor.rgb*vec3(.55,.16,.07)*${wrap.toFixed(2)}*smoothstep(.0,.10,lum)*(1.-smoothstep(.10,.42,lum));` : ''}
         #include <opaque_fragment>`);
   };
-  mat.customProgramCacheKey = () => ['s', wrap, check, weave].join();
+  mat.customProgramCacheKey = () => ['s', wrap, check].join();
   return mat;
 }
 const std = (o, r) => shade(new THREE.MeshStandardMaterial({ metalness: 0, side: THREE.DoubleSide, ...o }), r);
@@ -48,18 +48,19 @@ const swirl = () => {
   for (let k = 0; k < 5; k++) { g.beginPath(); for (let t = 0; t < 1; t += .02) { const a = k * 1.2566 + t * 4.2, r = 14 + t * 84; g[t ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.lineWidth = 11; g.stroke(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 };
+const CLOTH = { scale: 6.5, bump: 1.1, tone: .9, rough: .3, kind2: 'folds', scale2: 2.1, bump2: .6, tone2: .45 };
 function matFor(name) {
   if (name === 'print') return new THREE.MeshStandardMaterial({ map: swirl(), transparent: true, roughness: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   if (name === 'lens') return new THREE.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: .10, roughness: .03, envMapIntensity: 2.2, side: THREE.DoubleSide, depthWrite: false });
   if (name.startsWith('glass')) return new THREE.MeshStandardMaterial({ color: '#d8b26a', metalness: 1, roughness: .25, envMapIntensity: 1.6 });
   if (name.startsWith('teeth')) return std({ roughness: .3 }, { rim: 0 });
-  if (name === 'skin') return shade(new THREE.MeshPhysicalMaterial({ roughness: .56, metalness: 0, clearcoat: .10, clearcoatRoughness: .5, envMapIntensity: .8 }), { wrap: 1, rim: .45, rimColor: '#ffc9a0' });
+  if (name === 'skin') return surface(shade(new THREE.MeshPhysicalMaterial({ roughness: .56, metalness: 0, clearcoat: .10, clearcoatRoughness: .5, envMapIntensity: .8 }), { wrap: 1, rim: .45, rimColor: '#ffc9a0' }), 'skin', { scale: 14, bump: .35, tone: .4, rough: .8, kind2: 'skin', scale2: 2.3, tone2: .22, bump2: .08 });
   if (name.startsWith('eye')) return new THREE.MeshPhysicalMaterial({ map: eyeTex(), roughness: .12, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.0 });
-  if (name.startsWith('hair') || name.startsWith('beard') || name === 'brow') return std({ roughness: .58 }, { rim: .4, rimColor: '#c79a72' });
-  if (name === 'shirt') return std({ roughness: .88 }, { check: 1, rim: .3 });
-  if (name.startsWith('shoe') || name.startsWith('sole')) return std({ roughness: .55 }, { rim: .15 });
-  if (name.startsWith('gown') || name.startsWith('board')) return std({ roughness: .72 }, { rim: .55, rimColor: '#9fb0ff', weave: 1 });
-  return std({ roughness: .86 }, { rim: .35, weave: 1 });
+  if (name.startsWith('hair') || name.startsWith('beard') || name === 'brow') return surface(std({ roughness: .58 }, { rim: .4, rimColor: '#c79a72' }), 'strand', { scale: 5, bump: 1.6, tone: 1.1, rough: .7, kind2: 'folds', scale2: 5, tone2: .3 });
+  if (name === 'shirt') return surface(std({ roughness: .88 }, { check: 1, rim: .3 }), 'weave', CLOTH);
+  if (name.startsWith('shoe') || name.startsWith('sole')) return surface(std({ roughness: .55 }, { rim: .15 }), 'metal', { scale: 5, bump: .8, kind2: 'weave', scale2: 9, tone2: .4 });
+  if (name.startsWith('gown') || name.startsWith('board')) return surface(std({ roughness: .72 }, { rim: .55, rimColor: '#9fb0ff' }), 'weave', { ...CLOTH, bump2: .8, scale2: 1.3 });
+  return surface(std({ roughness: .86 }, { rim: .35 }), /hood|sweat|torso|top/.test(name) ? 'knit' : 'weave', CLOTH);
 }
 
 export async function loadBoy(url, { check = true } = {}) {
@@ -88,7 +89,7 @@ export async function loadBoy(url, { check = true } = {}) {
       g.morphTargetsRelative = true; g.morphAttributes.position = [];
       keys.forEach((k, n) => { const e = m.m[k], id = view(Uint16Array, e.i), d = view(Int16Array, e.d), a = new Float32Array(m.n * 3); id.forEach((v, i) => { for (let c = 0; c < 3; c++) a[v * 3 + c] = d[i * 3 + c] / 32767 * e.s; }); g.morphAttributes.position.push(new THREE.BufferAttribute(a, 3)); dict[k] = n; });
     }
-    const mat = m.name === 'shirt' && !check ? std({ roughness: .85 }, {}) : matFor(m.name);
+    const mat = m.name === 'shirt' && !check ? surface(std({ roughness: .85 }, {}), 'weave', CLOTH) : matFor(m.name);
     const s = new THREE.SkinnedMesh(g, mat); s.name = m.name; s.frustumCulled = false; s.castShadow = !m.centre && m.name !== 'lens'; s.receiveShadow = true;
     if (keys.length) { s.morphTargetInfluences = keys.map(() => 0); s.morphTargetDictionary = dict; faces.push(s); }
     s.bind(skel, new THREE.Matrix4()); root.add(s); meshes[m.name] = s;
