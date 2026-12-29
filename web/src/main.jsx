@@ -35,6 +35,7 @@ function App() {
     })(); return () => { dead = true; };
   }, []);
   const toggle = useCallback(() => { const F = film.current; if (!F) return; F.playing ? F.pause() : F.play(); setPlaying(F.playing); }, []);
+  useEffect(() => { document.documentElement.style.setProperty('--win', open >= 0 ? APPS[open].color : '#ffb35c'); }, [open]);
   useEffect(() => { const F = film.current; if (F) F.covered = open >= 0 || (!!page && mode === 'hub'); }, [open, page, mode]);
   useEffect(() => { const k = e => { if (e.code === 'Space' && mode === 'film' && !page && !e.target.closest('button,a,input')) { e.preventDefault(); toggle(); } }; addEventListener('keydown', k); return () => removeEventListener('keydown', k); }, [mode, page]);
   const pick = n => { back.current = document.activeElement; if (flat || calm) { setSel(n); setOpen(n); return; } film.current.pick(n); };
