@@ -1,0 +1,21 @@
+{
+  "name": "pf-harx-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "^0.7.34",
+    "@astryxdesign/theme-butter": "^0.7.34",
+    "@astryxdesign/theme-stone": "^0.7.34",
+    "@stylexjs/stylex": "^0.19.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "^0.7.34",
+    "esbuild": "^0.28.2"
+  }
+}
